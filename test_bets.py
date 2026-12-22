@@ -264,3 +264,93 @@ def test_full_chain_from_statements_to_projection():
     # Starting from "Clara is certain", both upper limits on Clara matter.
     close(to_opinion([0, 0, 1], person_1), [8/15, 4/15, 3/15], 1e-5)
     close(to_opinion([0, 0, 1], person_2), [0.35, 0.35, 0.3], 1e-5)
+
+
+
+# -------------------------------------------------------------- dialogue
+PERSON_1 = (np.array([[1., -2, 0], [0, 0, -1]]), np.array([0, -0.2]))
+PERSON_2 = (np.array([[-1., 1, 0], [0, 0, -1]]), np.array([0, -0.3]))
+# "Anna at least as likely as Ben, Clara at least 10 %": can agree with person 2
+PARTNER = (np.array([[1., -1, 0], [0, 0, 1]]), np.array([0, 0.1]))
+C_STAR = np.array([8, 4, 3]) / 15
+D_STAR = np.array([6, 6, 3]) / 15
+
+
+def close(actual, expected, tol=1e-5):
+    np.testing.assert_allclose(actual, expected, rtol=0, atol=tol)
+
+
+def satisfies(p, M, tol=1e-5):
+    G, h = M
+    return bool(abs(np.sum(p) - 1) <= tol and np.min(p) >= -tol
+                and np.all(G @ p >= h - tol))
+
+
+@pytest.mark.parametrize("start", np.eye(3), ids=["anna", "ben", "clara"])
+def test_dissent_ends_at_the_closest_pair(start):
+    c, d, gap = dialogue(PERSON_1, PERSON_2, start)[-1]
+    close(c, C_STAR)
+    close(d, D_STAR)
+    close(gap, np.sqrt(8) / 15)
+
+
+def test_first_rounds_match_the_workbook():
+    path = dialogue(PERSON_1, PERSON_2, [1, 0, 0])
+    close(path[0][0], [1, 0, 0])
+    close(path[0][1], [0.5, 0.5, 0])
+    close([gap for _, _, gap in path[:3]], [0.7071, 0.2273, 0.2192], 1e-4)
+
+
+def test_every_round_is_valid():
+    """Each person only proposes what they believe, and the gap is correct."""
+    for start in np.random.default_rng(0).dirichlet(np.ones(3), 20):
+        path = dialogue(PERSON_1, PERSON_2, start)
+        for c, d, gap in path:
+            assert satisfies(c, PERSON_1) and satisfies(d, PERSON_2)
+            close(gap, np.linalg.norm(c - d), 1e-12)
+        gaps = [gap for _, _, gap in path]
+        assert np.all(np.diff(gaps) <= 1e-6)            # never grows again
+
+
+@pytest.mark.parametrize("start, end", [
+    ([1, 0, 0], [0.45, 0.45, 0.10]),
+    ([0, 0, 1], [0.35, 0.35, 0.30]),
+], ids=["from_anna", "from_clara"])
+def test_agreement_depends_on_the_start(start, end):
+    c, d, gap = dialogue(PERSON_2, PARTNER, start)[-1]
+    close(gap, 0)
+    close(c, end)
+    close(d, end)
+
+
+def test_identical_opinions_agree_immediately():
+    path = dialogue(PERSON_1, PERSON_1, [0.8, 0.1, 0.1])
+    assert len(path) == 1
+    close(path[0][0], [0.8, 0.1, 0.1])
+
+
+def test_swapping_the_speakers_swaps_the_closest_pair():
+    c, d, _ = dialogue(PERSON_2, PERSON_1, [0, 0, 1])[-1]
+    close(c, D_STAR)
+    close(d, C_STAR)
+
+
+def test_max_rounds_is_respected():
+    assert len(dialogue(PERSON_1, PERSON_2, [1, 0, 0], max_rounds=3)) == 3
+
+
+def test_stops_early_once_nothing_changes():
+    assert len(dialogue(PERSON_1, PERSON_2, [1, 0, 0])) < 50
+
+
+def test_start_is_not_modified():
+    start = np.array([1., 0, 0])
+    dialogue(PERSON_1, PERSON_2, start)
+    close(start, [1, 0, 0], 0)
+
+
+def test_calls_do_not_share_their_path():
+    first = dialogue(PERSON_1, PERSON_2, [1, 0, 0])
+    rounds = len(first)
+    dialogue(PERSON_1, PERSON_2, [0, 1, 0])
+    assert len(first) == rounds

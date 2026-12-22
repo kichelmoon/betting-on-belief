@@ -70,3 +70,16 @@ def to_opinion(x, M, runden=20000, tol=1e-13):
             break
     
     return x
+
+
+def dialogue(C, D, start, max_rounds=1000, tol=1e-10):
+    d, path = np.array(start, float), []
+    for _ in range(max_rounds):
+        c = to_opinion(d, C)
+        d_new = to_opinion(c, D)
+        path.append((c, d_new, np.linalg.norm(c - d_new)))
+        if abs(d_new - d).max() < tol:
+            break
+        d = d_new
+
+    return path
