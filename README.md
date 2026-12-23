@@ -26,7 +26,7 @@ and Person 2 stakes €41.25.
 |---|---|
 | Polytopes in the simplex | An opinion is a convex set of probability distributions |
 | Theorem of the alternative | An opinion is contradictory exactly when some of its own bets always lose (Dutch book) |
-| Projections (Dykstra) | The nearest distribution a person can accept |
+| Projections (Dijkstra) | The nearest distribution a person can accept |
 | Alternating projections | The dialogue converges to an agreement or to the closest pair |
 | Separating hyperplane | A bet that both sides like exists exactly when the opinions are disjoint |
 | LP duality | The contract is read off the shadow prices of a linear program |
