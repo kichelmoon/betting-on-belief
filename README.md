@@ -39,3 +39,21 @@ The strength of a disagreement is the smallest total variation distance between 
   at 30 %. Every pair can agree, all three together cannot.
 - **The closest point is not necessarily the best bet.** For some opinions, the ticket
   built from the closest Euclidean pair has a gap of 0.622, the best one 0.667.
+
+## Using the repository
+
+Install the dependencies once:
+
+```bash
+python -m pip install numpy scipy matplotlib pytest
+```
+
+Then run all tests from the project folder:
+
+```bash
+python -m pytest
+```
+
+Use `python -m pytest` instead of just `pytest`, so that the tests in `tests/` can import `bets.py`.
+
+The methods used are contained in `bets.py`. To make your own vizualizations, use `plot_dialogue.py` and `plot_bet.py` for their respictive purposes.
