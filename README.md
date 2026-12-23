@@ -20,7 +20,7 @@ and Person 2 stakes €41.25.
 
 ![Agreement](plots/dialogue_agreement.png)
 
-## This is all just convec analysis
+## This is all just convex analysis
 
 | Concept | Use |
 |---|---|
