@@ -11,6 +11,7 @@ disagreement best.
 
 - **Person 1:** Anna is at least three times as likely to win as Ben. Clara has at most 30 %.
 - **Person 2:** Ben is at least as likely to win as Anna. Clara has at least 10 %.
+  
 ![Best bet](plots/example_bet.png)
 
 No distribution satisfies both. With €100 in the pot, Person 1 stakes €58.75
