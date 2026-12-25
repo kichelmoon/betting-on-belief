@@ -7,20 +7,18 @@ program finds one of three things: A contradiction within one person's
 beliefs, a distribution both can accept, or the bet that captures their
 disagreement best.
 
-![Best bet](plots/example_bet.png)
-
 ## An example of a bet
 
 - **Person 1:** Anna is at least three times as likely to win as Ben. Clara has at most 30 %.
 - **Person 2:** Ben is at least as likely to win as Anna. Clara has at least 10 %.
+![Best bet](plots/example_bet.png)
 
 No distribution satisfies both. With €100 in the pot, Person 1 stakes €58.75
 and Person 2 stakes €41.25. 
 **Each expects to gain at least €8.75, although the bet is zero-sum.**
 
-![Agreement](plots/dialogue_agreement.png)
-
 ## This is all just convex analysis
+![Agreement](plots/dialogue_agreement.png)
 
 | Concept | Use |
 |---|---|
@@ -32,8 +30,8 @@ and Person 2 stakes €41.25.
 | LP duality | The contract is read off the shadow prices of a linear program |
 
 The strength of a disagreement is the smallest total variation distance between the two opinions. It equals the largest guaranteed gap between the two valuations of a contract paying between €0 and €1.
-
 ![Dissent](plots/dialogue_dissent.png)
+
 ## Surprising facts
 - **Agreement is not transitive.** Three people each cap a different candidate
   at 30 %. Every pair can agree, all three together cannot.
